@@ -80,20 +80,65 @@ export function extractRelationships(entity) {
 }
 
 /**
- * Extracts the best display title from a MangaDex title object
+ * Extracts the best display title, preferring English.
+ * MangaDex often stores the English name only in altTitles (e.g. title is
+ * { 'ko-ro': 'Na Honjaman Level-Up' } while altTitles holds { en: 'Solo Leveling' }),
+ * so the first English alt title wins over any romanized or native main title.
  */
 export function getDisplayTitle(manga) {
   if (!manga || !manga.attributes) return 'Untitled';
   const titles = manga.attributes.title || {};
+  const altTitles = Array.isArray(manga.attributes.altTitles) ? manga.attributes.altTitles : [];
+  const firstAlt = (lang) => altTitles.find((t) => t && t[lang])?.[lang];
+
   return (
     titles.en ||
+    firstAlt('en') ||
     titles['ja-ro'] ||
-    titles.ja ||
     titles['ko-ro'] ||
+    titles['zh-ro'] ||
+    titles.ja ||
     titles.ko ||
     Object.values(titles)[0] ||
     'Untitled'
   );
+}
+
+// MangaDex uses a few non-BCP-47 codes; map them before asking Intl for a name.
+const MANGADEX_LANG_ALIASES = {
+  'es-la': 'es-419',
+  'pt-br': 'pt-BR',
+  'zh-hk': 'zh-HK',
+  'ja-ro': 'ja-Latn',
+  'ko-ro': 'ko-Latn',
+  'zh-ro': 'zh-Latn',
+};
+
+/**
+ * Human-readable language name for a MangaDex language code ("en" -> "English",
+ * "pt-br" -> "Brazilian Portuguese"). Falls back to the upper-cased code.
+ */
+export function getLanguageName(code) {
+  if (!code) return '';
+  try {
+    const names = new Intl.DisplayNames(['en'], { type: 'language' });
+    const name = names.of(MANGADEX_LANG_ALIASES[code] || code);
+    if (name && name.toLowerCase() !== code.toLowerCase()) return name;
+  } catch {
+    // Unknown or malformed code: fall through.
+  }
+  return code.toUpperCase();
+}
+
+/**
+ * Picks the chapter language to show first: the reader's saved choice if this
+ * series has it, else English, else the first available language.
+ */
+export function pickDefaultLanguage(available = [], preferred = 'en') {
+  if (!available.length) return preferred || 'en';
+  if (preferred && available.includes(preferred)) return preferred;
+  if (available.includes('en')) return 'en';
+  return available[0];
 }
 
 /**

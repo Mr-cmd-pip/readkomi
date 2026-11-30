@@ -2,38 +2,37 @@
 
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
-import { ArrowDownUp, Check, ExternalLink, Calendar, Users, Eye } from 'lucide-react';
-import { extractRelationships } from '@/lib/mangadex-api';
+import { ArrowDownUp, Check, Calendar, Users, Eye } from 'lucide-react';
+import { extractRelationships, getLanguageName } from '@/lib/mangadex-api';
 
-export default function ChapterList({ chapters = [], mangaId, readingHistory = [] }) {
+export default function ChapterList({
+  chapters = [],
+  mangaId,
+  readingHistory = [],
+  languages = [],
+  language = 'en',
+  onLanguageChange = () => {},
+  loading = false,
+  error = null,
+}) {
   const [sortOrder, setSortOrder] = useState('desc'); // 'desc' | 'asc'
-  const [selectedLanguage, setSelectedLanguage] = useState('en');
 
-  // Discover available languages in the feed
-  const availableLanguages = useMemo(() => {
-    const langs = new Set();
-    chapters.forEach((c) => {
-      const l = c.attributes?.translatedLanguage;
-      if (l) langs.add(l);
-    });
-    return Array.from(langs);
-  }, [chapters]);
+  // English first, then the rest alphabetically by their English names.
+  const languageOptions = useMemo(() => {
+    const codes = Array.from(new Set([...(languages || []), ...(language ? [language] : [])]));
+    return codes
+      .map((code) => ({ code, name: getLanguageName(code) }))
+      .sort((a, b) => (a.code === 'en' ? -1 : b.code === 'en' ? 1 : a.name.localeCompare(b.name)));
+  }, [languages, language]);
 
-  const activeLanguage = availableLanguages.includes('en')
-    ? selectedLanguage
-    : availableLanguages[0] || selectedLanguage;
-
+  // Chapters arrive already filtered to the selected language; this only sorts them.
   const filteredChapters = useMemo(() => {
-    const list = chapters.filter(
-      (c) => (c.attributes?.translatedLanguage || 'en') === activeLanguage
-    );
-
-    return list.sort((a, b) => {
+    return [...chapters].sort((a, b) => {
       const numA = parseFloat(a.attributes?.chapter) || 0;
       const numB = parseFloat(b.attributes?.chapter) || 0;
       return sortOrder === 'asc' ? numA - numB : numB - numA;
     });
-  }, [chapters, activeLanguage, sortOrder]);
+  }, [chapters, sortOrder]);
 
   const groupedByVolume = useMemo(() => {
     const groups = new Map();
@@ -55,60 +54,79 @@ export default function ChapterList({ chapters = [], mangaId, readingHistory = [
     return new Set(readingHistory.map((h) => h.chapterId));
   }, [readingHistory]);
 
-  if (chapters.length === 0) {
-    return (
-      <div className="text-center py-12 px-4 rounded-xl border border-dashed border-subtle bg-surface">
-        <p className="text-text-muted font-medium">No chapters available in feed</p>
-        <p className="text-xs text-text-faint mt-1">This series might not have translated releases yet.</p>
-      </div>
-    );
-  }
+  const languageName = getLanguageName(language);
 
   return (
-    <div className="space-y-6">
-      {/* Controls header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl bg-surface border border-subtle">
-        <div className="flex items-center gap-2">
-          <label htmlFor="lang_select" className="text-xs font-semibold text-text-muted uppercase tracking-wider">
-            Language:
+    <div className="space-y-8">
+      {/* Controls */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-3 text-sm">
+          <label htmlFor="lang_select" className="font-bold text-text-main">
+            Language
           </label>
           <select
             id="lang_select"
-            value={activeLanguage}
-            onChange={(e) => setSelectedLanguage(e.target.value)}
-            className="px-2.5 py-1 text-xs rounded-lg bg-canvas border border-subtle text-text-main focus:outline-none focus:border-accent-brand font-mono"
-            aria-label="Filter chapters by language"
+            value={language}
+            onChange={(e) => onLanguageChange(e.target.value)}
+            disabled={languageOptions.length <= 1}
+            className="px-2.5 py-1.5 text-sm rounded-sm bg-surface border border-strong text-text-main focus:outline-none focus:border-ink disabled:opacity-60"
           >
-            {availableLanguages.map((lang) => (
-              <option key={lang} value={lang}>
-                {lang.toUpperCase()}
+            {languageOptions.map(({ code, name }) => (
+              <option key={code} value={code}>
+                {name}
               </option>
             ))}
           </select>
-          <span className="text-xs text-text-faint ml-2">
-            ({filteredChapters.length} chapters)
+          <span className="text-text-muted" aria-live="polite">
+            {loading
+              ? `Loading ${languageName} chapters…`
+              : `${filteredChapters.length} ${filteredChapters.length === 1 ? 'chapter' : 'chapters'}`}
           </span>
         </div>
 
         <button
           type="button"
           onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
-          className="flex items-center gap-1.5 px-3 py-1 text-xs font-medium rounded-lg bg-surface-hover border border-subtle text-text-main hover:border-strong transition-colors focus-visible:ring-2 focus-visible:ring-accent-brand"
+          className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium rounded-sm border border-strong text-text-main hover:border-ink transition-colors"
         >
-          <ArrowDownUp className="w-3.5 h-3.5 text-accent-brand" aria-hidden="true" />
-          <span>{sortOrder === 'asc' ? 'Oldest to Newest' : 'Newest to Oldest'}</span>
+          <ArrowDownUp className="w-4 h-4" aria-hidden="true" />
+          <span>{sortOrder === 'asc' ? 'Oldest first' : 'Newest first'}</span>
         </button>
       </div>
 
-      {/* Volume Groups */}
-      <div className="space-y-6">
+      {error && (
+        <p className="text-sm text-danger" role="alert">
+          {error} Showing the chapters that loaded; pick the language again to retry.
+        </p>
+      )}
+
+      {loading && chapters.length === 0 ? (
+        <ul className="space-y-3" aria-hidden="true">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <li key={i} className="h-5 bg-skeleton-bg" style={{ width: `${70 - i * 6}%` }} />
+          ))}
+        </ul>
+      ) : chapters.length === 0 ? (
+        <div className="py-12 px-6 border-2 border-dashed border-strong">
+          <p className="font-display text-lg text-text-main">
+            {languages.length === 0 ? 'No chapters yet' : `No ${languageName} chapters yet`}
+          </p>
+          <p className="text-sm text-text-muted mt-2">
+            {languages.length > 1
+              ? 'Pick another language above, or bookmark this series to check back later.'
+              : 'No group has published a translation of this series on MangaDex. Bookmark it to find it again later.'}
+          </p>
+        </div>
+      ) : (
+      /* Volume groups */
+      <div className="space-y-10">
         {groupedByVolume.map(([volumeName, volChapters]) => (
-          <div key={volumeName} className="space-y-2">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-accent-brand px-1">
+          <div key={volumeName} className="space-y-1">
+            <h3 className="font-display text-lg text-text-main pb-2 border-b-2 border-ink">
               {volumeName}
             </h3>
 
-            <div className="divide-y divide-subtle rounded-xl overflow-hidden border border-subtle bg-surface">
+            <ul className="divide-y divide-subtle">
               {volChapters.map((chapter) => {
                 const chapterId = chapter.id;
                 const chapterNum = chapter.attributes?.chapter;
@@ -126,102 +144,79 @@ export default function ChapterList({ chapters = [], mangaId, readingHistory = [
                     })
                   : '';
 
-                return (
-                  <div
-                    key={chapterId}
-                    className={`flex flex-col sm:flex-row sm:items-center justify-between p-3.5 gap-2 hover:bg-surface-hover transition-colors ${
-                      isRead ? 'opacity-60 bg-surface-hover/30' : ''
-                    }`}
-                  >
-                    {externalUrl ? (
-                      <a
-                        href={externalUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex-1 min-w-0 group flex items-start gap-2.5 focus-visible:ring-2 focus-visible:ring-accent-brand rounded p-0.5"
-                      >
-                        <div className="mt-0.5 shrink-0 text-text-faint group-hover:text-accent-brand">
-                          <ExternalLink className="w-4 h-4" aria-hidden="true" />
-                        </div>
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-sm font-semibold text-text-main group-hover:text-accent-brand transition-colors">
-                              Chapter {chapterNum || '—'}
-                            </span>
-                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-surface-hover text-text-muted font-medium border border-subtle">
-                              External Link
-                            </span>
-                            {chapterTitle && (
-                              <span className="text-xs text-text-muted truncate max-w-xs md:max-w-md">
-                                {chapterTitle}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      </a>
-                    ) : (
-                      <Link
-                        href={`/read/${chapterId}`}
-                        className="flex-1 min-w-0 group flex items-start gap-2.5 focus-visible:ring-2 focus-visible:ring-accent-brand rounded p-0.5"
-                      >
-                        <div className="mt-0.5 shrink-0">
-                          {isRead ? (
-                            <Check className="w-4 h-4 text-emerald-500" aria-hidden="true" />
-                          ) : (
-                            <Eye className="w-4 h-4 text-text-faint group-hover:text-accent-brand transition-colors" aria-hidden="true" />
-                          )}
-                        </div>
-
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-sm font-semibold text-text-main group-hover:text-accent-brand transition-colors">
-                              Chapter {chapterNum || '—'}
-                            </span>
-                            {chapterTitle && (
-                              <span className="text-xs text-text-muted truncate max-w-xs md:max-w-md">
-                                {chapterTitle}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      </Link>
+                const heading = (
+                  <span className="flex items-baseline gap-2 flex-wrap min-w-0">
+                    <span
+                      className={`text-sm font-bold transition-colors group-hover:text-accent-brand ${
+                        isRead ? 'text-text-muted' : 'text-text-main'
+                      }`}
+                    >
+                      Chapter {chapterNum || '—'}
+                    </span>
+                    {chapterTitle && (
+                      <span className="text-sm text-text-muted truncate max-w-xs md:max-w-md">{chapterTitle}</span>
                     )}
+                  </span>
+                );
+
+                return (
+                  <li
+                    key={chapterId}
+                    className="flex flex-col sm:flex-row sm:items-center justify-between py-3 px-1 gap-2 hover:bg-surface-hover transition-colors"
+                  >
+                    {/* Every chapter opens in the site's reader; external-only releases explain themselves there. */}
+                    <Link
+                      href={`/read/${chapterId}`}
+                      className="flex-1 min-w-0 group flex items-center gap-3 rounded-sm"
+                    >
+                      {isRead ? (
+                        <Check className="w-4 h-4 shrink-0 text-success" aria-label="Read" />
+                      ) : (
+                        <Eye className="w-4 h-4 shrink-0 text-text-faint group-hover:text-accent-brand transition-colors" aria-hidden="true" />
+                      )}
+                      {heading}
+                      {externalUrl && (
+                        <span className="text-xs px-1.5 py-0.5 border border-strong text-text-muted shrink-0">
+                          Not hosted on MangaDex
+                        </span>
+                      )}
+                    </Link>
 
                     {/* Attribution & Meta */}
-                    <div className="flex items-center gap-4 text-xs text-text-muted shrink-0 self-end sm:self-auto">
+                    <div className="flex items-center gap-5 text-xs text-text-muted shrink-0 pl-7 sm:pl-0">
                       {scanGroup ? (
                         <a
                           href={`https://mangadex.org/group/${scanGroup.id}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex items-center gap-1 text-text-muted hover:text-accent-brand transition-colors focus-visible:ring-2 focus-visible:ring-accent-brand rounded"
+                          className="flex items-center gap-1.5 text-text-muted hover:text-accent-brand transition-colors rounded-sm"
                           title={`Scanlation group: ${scanGroup.name}`}
                         >
                           <Users className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span className="max-w-[120px] truncate">{scanGroup.name}</span>
-                          <ExternalLink className="w-3 h-3 text-text-faint" aria-hidden="true" />
+                          <span className="max-w-[140px] truncate">{scanGroup.name}</span>
                         </a>
                       ) : (
-                        <span className="flex items-center gap-1 text-text-faint">
+                        <span className="flex items-center gap-1.5 text-text-faint">
                           <Users className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>No Group</span>
+                          <span>No group</span>
                         </span>
                       )}
 
                       {publishDate && (
-                        <span className="flex items-center gap-1 text-text-faint">
-                          <Calendar className="w-3 h-3" aria-hidden="true" />
+                        <span className="flex items-center gap-1.5 text-text-faint">
+                          <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>{publishDate}</span>
                         </span>
                       )}
                     </div>
-                  </div>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           </div>
         ))}
       </div>
+      )}
     </div>
   );
 }

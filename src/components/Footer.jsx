@@ -1,42 +1,43 @@
 import Link from 'next/link';
+import Logo from './Logo';
 
 export default function Footer() {
   return (
-    <footer className="mt-auto border-t border-subtle bg-canvas text-text-muted py-10 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 text-sm">
-        <div className="flex flex-col items-center md:items-start gap-1">
-          <p className="text-text-main font-semibold tracking-tight">
-            Manga<span className="text-orange-500">Verse</span>
+    <footer className="mt-auto border-t-2 border-ink bg-canvas text-text-muted py-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-end justify-between gap-8 text-sm">
+        <div className="space-y-2 max-w-md">
+          <p className="text-text-main">
+            <Logo markClassName="w-6 h-6" textClassName="text-lg" />
           </p>
-          <p className="text-xs text-text-faint max-w-md text-center md:text-left text-pretty">
-            An open reader interface respecting creators and scanlation teams. All content is proxied
-            server-side with strict rate-limiting compliance.
+          <p className="text-xs leading-relaxed text-text-muted text-pretty">
+            A reader for manga, manhwa and manhua. Scanlation groups are credited on every chapter,
+            and your bookmarks and history stay in this browser.
           </p>
         </div>
 
         {/* Required MangaDex Attribution */}
-        <div className="flex flex-col items-center md:items-end gap-2 text-xs">
-          <div className="flex items-center gap-3">
-            <span className="text-text-faint">Data &amp; images:</span>
+        <div className="flex flex-col md:items-end gap-3 text-xs">
+          <p>
+            Data and images from{' '}
             <a
               href="https://mangadex.org"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface border border-subtle text-accent-brand hover:text-accent-hover hover:border-accent-brand/40 focus-visible:ring-2 focus-visible:ring-accent-brand transition-colors font-semibold"
+              className="font-bold text-text-main underline decoration-accent-brand decoration-2 underline-offset-4 hover:text-accent-brand transition-colors"
             >
-              Powered by MangaDex
+              MangaDex
             </a>
-          </div>
+          </p>
 
-          <div className="flex items-center gap-4 text-text-muted">
-            <Link href="/browse" className="hover:text-text-main focus-visible:ring-2 focus-visible:ring-accent-brand transition-colors">
+          <div className="flex items-center gap-5">
+            <Link href="/browse" className="hover:text-text-main transition-colors">
               Browse
             </Link>
-            <Link href="/library" className="hover:text-text-main focus-visible:ring-2 focus-visible:ring-accent-brand transition-colors">
+            <Link href="/library" className="hover:text-text-main transition-colors">
               Library
             </Link>
-            <Link href="/takedown" className="text-accent-brand hover:text-accent-hover focus-visible:ring-2 focus-visible:ring-accent-brand transition-colors">
-              DMCA &amp; Takedown Policy
+            <Link href="/takedown" className="hover:text-text-main transition-colors">
+              DMCA and takedown policy
             </Link>
           </div>
         </div>

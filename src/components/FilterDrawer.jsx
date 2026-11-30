@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Filter, X, RotateCcw } from 'lucide-react';
+import { X, RotateCcw } from 'lucide-react';
 import { getPreferences, updatePreference } from '@/lib/storage';
 
 const DEMOGRAPHICS = [
@@ -112,30 +112,27 @@ export default function FilterDrawer({
     <div
       className={`${
         isOpen
-          ? 'fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm lg:static lg:bg-transparent lg:overflow-visible'
+          ? 'fixed inset-0 z-50 overflow-y-auto bg-ink/50 backdrop-blur-sm lg:static lg:bg-transparent lg:overflow-visible'
           : 'hidden lg:block'
       }`}
     >
       <div className="min-h-full lg:min-h-0 flex items-start justify-end lg:block">
-        <div className="w-full max-w-md lg:max-w-none bg-surface border-l lg:border border-subtle p-5 lg:rounded-2xl space-y-6 shadow-sm">
-          <div className="flex items-center justify-between pb-4 border-b border-subtle">
-            <h2 className="text-base font-bold text-text-main flex items-center gap-2">
-              <Filter className="w-4 h-4 text-accent-brand" aria-hidden="true" />
-              Filter &amp; Sort
-            </h2>
+        <div className="w-full max-w-md lg:max-w-none min-h-screen lg:min-h-0 bg-surface border-l-2 lg:border-2 border-ink p-5 space-y-6">
+          <div className="flex items-center justify-between pb-4 border-b-2 border-ink">
+            <h2 className="font-display text-lg text-text-main">Filter and sort</h2>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={onReset}
-                className="text-xs text-text-muted hover:text-accent-brand transition-colors flex items-center gap-1 focus-visible:ring-2 focus-visible:ring-accent-brand rounded p-1"
+                className="text-sm text-text-muted hover:text-text-main transition-colors flex items-center gap-1 focus-visible:ring-2 focus-visible:ring-accent-brand rounded-sm p-1"
               >
                 <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                Reset
+                Clear all
               </button>
               <button
                 type="button"
                 onClick={onClose}
-                className="lg:hidden p-1 rounded-md text-text-muted hover:text-text-main focus-visible:ring-2 focus-visible:ring-accent-brand"
+                className="lg:hidden p-1 rounded-sm text-text-muted hover:text-text-main focus-visible:ring-2 focus-visible:ring-accent-brand"
                 aria-label="Close filters"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
@@ -145,14 +142,14 @@ export default function FilterDrawer({
 
           {/* Sort Order */}
           <div className="space-y-2">
-            <label htmlFor="sort_select" className="text-xs font-semibold uppercase tracking-wider text-text-muted block">
+            <label htmlFor="sort_select" className="text-sm font-bold text-text-main block">
               Sort By
             </label>
             <select
               id="sort_select"
               value={filters.sort || 'relevance'}
               onChange={(e) => onChange({ ...filters, sort: e.target.value })}
-              className="w-full px-3 py-2 rounded-lg bg-canvas border border-subtle text-sm text-text-main focus:outline-none focus:border-accent-brand focus-visible:ring-2 focus-visible:ring-accent-brand/40"
+              className="w-full px-3 py-2 rounded-sm bg-surface border border-strong text-sm text-text-main focus:outline-none focus:border-ink"
             >
               {SORT_OPTIONS.map((opt) => (
                 <option key={opt.id} value={opt.id}>
@@ -164,8 +161,8 @@ export default function FilterDrawer({
 
           {/* Original Language */}
           <div className="space-y-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-text-muted block">
-              Type / Language
+            <span className="text-sm font-bold text-text-main block">
+              Format
             </span>
             <div className="flex flex-wrap gap-2">
               {LANGUAGES.map((lang) => {
@@ -175,10 +172,11 @@ export default function FilterDrawer({
                     key={lang.id}
                     type="button"
                     onClick={() => toggleArrayItem('originalLanguage', lang.id)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors focus-visible:ring-2 focus-visible:ring-accent-brand ${
+                    aria-pressed={active}
+                    className={`px-3 py-1.5 rounded-sm text-sm border transition-colors focus-visible:ring-2 focus-visible:ring-accent-brand ${
                       active
-                        ? 'bg-orange-600 text-white border-orange-500'
-                        : 'bg-surface-hover text-text-muted border-subtle hover:border-strong'
+                        ? 'bg-ink text-on-ink border-ink font-bold'
+                        : 'bg-surface text-text-main border-strong hover:border-ink'
                     }`}
                   >
                     {lang.label}
@@ -190,7 +188,7 @@ export default function FilterDrawer({
 
           {/* Publication Status */}
           <div className="space-y-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-text-muted block">
+            <span className="text-sm font-bold text-text-main block">
               Status
             </span>
             <div className="flex flex-wrap gap-2">
@@ -201,10 +199,11 @@ export default function FilterDrawer({
                     key={status.id}
                     type="button"
                     onClick={() => toggleArrayItem('status', status.id)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors focus-visible:ring-2 focus-visible:ring-accent-brand ${
+                    aria-pressed={active}
+                    className={`px-3 py-1.5 rounded-sm text-sm border transition-colors focus-visible:ring-2 focus-visible:ring-accent-brand ${
                       active
-                        ? 'bg-orange-600 text-white border-orange-500'
-                        : 'bg-surface-hover text-text-muted border-subtle hover:border-strong'
+                        ? 'bg-ink text-on-ink border-ink font-bold'
+                        : 'bg-surface text-text-main border-strong hover:border-ink'
                     }`}
                   >
                     {status.label}
@@ -216,7 +215,7 @@ export default function FilterDrawer({
 
           {/* Demographic */}
           <div className="space-y-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-text-muted block">
+            <span className="text-sm font-bold text-text-main block">
               Demographic
             </span>
             <div className="flex flex-wrap gap-2">
@@ -227,10 +226,11 @@ export default function FilterDrawer({
                     key={demo.id}
                     type="button"
                     onClick={() => toggleArrayItem('demographic', demo.id)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors focus-visible:ring-2 focus-visible:ring-accent-brand ${
+                    aria-pressed={active}
+                    className={`px-3 py-1.5 rounded-sm text-sm border transition-colors focus-visible:ring-2 focus-visible:ring-accent-brand ${
                       active
-                        ? 'bg-orange-600 text-white border-orange-500'
-                        : 'bg-surface-hover text-text-muted border-subtle hover:border-strong'
+                        ? 'bg-ink text-on-ink border-ink font-bold'
+                        : 'bg-surface text-text-main border-strong hover:border-ink'
                     }`}
                   >
                     {demo.label}
@@ -242,20 +242,20 @@ export default function FilterDrawer({
 
           {/* Content Rating / Mature opt-in */}
           <div className="pt-2 border-t border-subtle space-y-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-text-muted block">
+            <span className="text-sm font-bold text-text-main block">
               Content Rating
             </span>
-            <label className="flex items-center gap-3 p-3 rounded-lg bg-surface-hover border border-subtle cursor-pointer hover:border-strong transition-colors">
+            <label className="flex items-start gap-3 p-3 rounded-sm border border-strong cursor-pointer hover:border-ink transition-colors">
               <input
                 type="checkbox"
                 checked={allowMature}
                 onChange={handleMatureToggle}
-                className="w-4 h-4 rounded text-orange-600 bg-canvas border-subtle focus:ring-accent-brand focus:ring-offset-surface"
+                className="w-4 h-4 mt-0.5 accent-accent-brand"
               />
-              <div className="flex-1 text-xs">
-                <span className="font-semibold text-text-main block">Allow Mature Content (Erotica)</span>
+              <div className="flex-1 text-xs leading-relaxed">
+                <span className="font-bold text-sm text-text-main block">Show mature titles (erotica)</span>
                 <span className="text-text-muted block mt-0.5">
-                  Default: Safe &amp; Suggestive only. Pornographic content is strictly blocked.
+                  Off by default. Pornographic titles are never shown.
                 </span>
               </div>
             </label>
@@ -263,12 +263,13 @@ export default function FilterDrawer({
 
           {/* Genres & Tags */}
           <div className="pt-2 border-t border-subtle space-y-3">
-            <span className="text-xs font-semibold uppercase tracking-wider text-text-muted block">
-              Tags (Click: + Include / - Exclude)
+            <span className="text-sm font-bold text-text-main block">
+              Tags
             </span>
+            <p className="text-xs text-text-muted -mt-1">Click once to include a tag, twice to exclude it, and a third time to clear it.</p>
 
             {tagLoading ? (
-              <div className="text-xs text-text-faint animate-pulse">Loading tags…</div>
+              <p className="text-sm text-text-muted">Loading tags…</p>
             ) : (
               <div className="flex flex-wrap gap-1.5 max-h-60 overflow-y-auto pr-1">
                 {tags.map((tag) => {
@@ -277,11 +278,11 @@ export default function FilterDrawer({
                   const isInc = (filters.includedTags || []).includes(tagId);
                   const isExc = (filters.excludedTags || []).includes(tagId);
 
-                  let badgeStyle = 'bg-canvas text-text-muted border-subtle hover:border-strong';
+                  let badgeStyle = 'bg-surface text-text-muted border-subtle hover:border-strong';
                   if (isInc) {
-                    badgeStyle = 'bg-emerald-50 text-emerald-900 border-emerald-300 dark:bg-emerald-950/80 dark:text-emerald-300 dark:border-emerald-700 font-semibold';
+                    badgeStyle = 'bg-success-bg text-success border-success font-bold';
                   } else if (isExc) {
-                    badgeStyle = 'bg-rose-50 text-rose-900 border-rose-300 dark:bg-rose-950/80 dark:text-rose-300 dark:border-rose-800 line-through';
+                    badgeStyle = 'bg-danger-bg text-danger border-danger line-through';
                   }
 
                   return (
@@ -289,7 +290,8 @@ export default function FilterDrawer({
                       key={tagId}
                       type="button"
                       onClick={() => handleTagClick(tagId)}
-                      className={`text-[11px] px-2 py-1 rounded-md border transition-all focus-visible:ring-2 focus-visible:ring-accent-brand ${badgeStyle}`}
+                      aria-label={`${tagName}: ${isInc ? 'included' : isExc ? 'excluded' : 'not filtered'}`}
+                      className={`text-xs px-2 py-1 rounded-sm border transition-colors focus-visible:ring-2 focus-visible:ring-accent-brand ${badgeStyle}`}
                     >
                       {isInc && '+ '}
                       {isExc && '- '}

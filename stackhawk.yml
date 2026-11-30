@@ -1,0 +1,40 @@
+# -- stackhawk configuration for mangaverse --
+# Start the app first (`npm run dev`, or `npm run build && npm start`), then run `hawk scan`.
+app:
+  applicationId: 2ab6ac6b-30e1-4cab-aa11-288e58610ad6
+  env: ${APP_ENV:local}
+  host: ${APP_HOST:http://localhost:3000}
+  # Every /api/* route proxies live requests to api.mangadex.org / uploads.mangadex.org.
+  # They are excluded so scan traffic never reaches MangaDex (rate limits, IP bans).
+  # Remove this line only if you point the proxy at a test double instead of MangaDex.
+  # HawkScan matches these regexes against the full URL (host included), so they must
+  # NOT be anchored with ^ — "^/api/.*" never matches and the first scan hit /api/manga.
+  excludePaths:
+    - "/api(/.*)?$"
+    - "/api\\?.*"
+    # Hashed build assets: static files, no input to test.
+    - "/_next/static/.*"
+  # No authentication: the app has no login. Bookmarks and history live in localStorage.
+  # Scan policy: the org lacks policy management (ORG_POLICY_MANAGEMENT / WRITE_POLICY),
+  # so tech flags were set on the app itself instead of a named scan policy:
+  #   Language, Language.JavaScript, SCM, SCM.Git
+  # To use a named policy later, add:
+  #   scanPolicy:
+  #     name: OPTIMIZE_TRIAL_MANGAVERSE_LOCAL
+hawk:
+  spider:
+    # Next.js client-rendered pages: the ajax spider drives a headless browser
+    # so routes like /manga/[id] and /read/[chapterId] are discovered.
+    ajax: true
+    base: true
+    maxDurationMinutes: 3
+    seedPaths:
+      - /browse
+      - /library
+      - /takedown
+tags:
+  - name: _STACKHAWK_AGENT
+    value: ${HAWK_AGENT:none}
+  # No matching repo in StackHawk Attack Surface Management, so the origin is tagged here.
+  - name: git_origin
+    value: mr-cmd-pip/readkomi

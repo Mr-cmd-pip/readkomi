@@ -4,6 +4,8 @@ import {
   getProxiedPageUrl,
   extractRelationships,
   getDisplayTitle,
+  getLanguageName,
+  pickDefaultLanguage,
 } from '../src/lib/mangadex-api.js';
 
 describe('URL Builders & Data Extraction', () => {
@@ -77,5 +79,31 @@ describe('URL Builders & Data Extraction', () => {
     expect(getDisplayTitle({ attributes: { title: { en: 'One Piece' } } })).toBe('One Piece');
     expect(getDisplayTitle({ attributes: { title: { ja: 'ワンピース' } } })).toBe('ワンピース');
     expect(getDisplayTitle(null)).toBe('Untitled');
+  });
+
+  it('should prefer an English alt title over a romanized main title', () => {
+    const manga = {
+      attributes: {
+        title: { 'ko-ro': 'Na Honjaman Level-Up' },
+        altTitles: [{ ko: '나 혼자만 레벨업' }, { en: 'Solo Leveling' }, { en: 'I level up alone' }],
+      },
+    };
+    expect(getDisplayTitle(manga)).toBe('Solo Leveling');
+    expect(getDisplayTitle({ attributes: { title: { 'ja-ro': 'Sousou no Frieren' }, altTitles: [] } })).toBe(
+      'Sousou no Frieren'
+    );
+  });
+
+  it('should name MangaDex language codes', () => {
+    expect(getLanguageName('en')).toBe('English');
+    expect(getLanguageName('pt-br')).toMatch(/Portuguese/);
+    expect(getLanguageName('es-la')).toMatch(/Spanish/);
+  });
+
+  it('should default chapter language to the saved choice, then English', () => {
+    expect(pickDefaultLanguage(['ka', 'en', 'fr'], 'fr')).toBe('fr');
+    expect(pickDefaultLanguage(['ka', 'en'], 'de')).toBe('en');
+    expect(pickDefaultLanguage(['ka', 'pt-br'], 'en')).toBe('ka');
+    expect(pickDefaultLanguage([], 'en')).toBe('en');
   });
 });

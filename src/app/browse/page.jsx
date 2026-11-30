@@ -139,17 +139,15 @@ function BrowseContent() {
       {/* Search Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl md:text-3xl font-black tracking-tight text-text-main text-pretty">
-            Browse Manga Catalog
-          </h1>
-          <p className="text-xs md:text-sm text-text-muted mt-1">
-            {loading ? 'Searching catalog…' : `${totalCount.toLocaleString()} titles available`}
+          <h1 className="font-display text-3xl md:text-4xl text-text-main">Browse</h1>
+          <p className="text-sm text-text-muted mt-2" aria-live="polite">
+            {loading ? 'Searching…' : `${totalCount.toLocaleString()} titles`}
           </p>
         </div>
 
         <div className="flex items-center gap-3 w-full md:w-auto">
           <div className="relative flex-1 md:w-80">
-            <Search className="w-4 h-4 text-text-faint absolute left-3 top-2.5 pointer-events-none" aria-hidden="true" />
+            <Search className="w-4 h-4 text-text-muted absolute left-3 top-3 pointer-events-none" aria-hidden="true" />
             <input
               type="search"
               name="catalog_search"
@@ -157,8 +155,8 @@ function BrowseContent() {
               spellCheck={false}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Filter by title…"
-              className="w-full pl-9 pr-4 py-2 text-sm rounded-lg bg-surface border border-subtle text-text-main placeholder-text-faint focus:outline-none focus:border-accent-brand focus-visible:ring-2 focus-visible:ring-accent-brand/40"
+              placeholder="Search by title…"
+              className="w-full pl-9 pr-4 py-2.5 text-sm rounded-sm bg-surface border border-strong text-text-main placeholder:text-text-faint focus:outline-none focus:border-ink"
               aria-label="Filter catalog by title"
             />
           </div>
@@ -166,9 +164,9 @@ function BrowseContent() {
           <button
             type="button"
             onClick={() => setMobileFilterOpen(true)}
-            className="lg:hidden flex items-center gap-1.5 px-3 py-2 rounded-lg bg-surface border border-subtle text-sm font-medium text-text-main hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-accent-brand"
+            className="lg:hidden flex items-center gap-1.5 px-3 py-2.5 rounded-sm border-2 border-ink text-sm font-bold text-text-main hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-accent-brand"
           >
-            <SlidersHorizontal className="w-4 h-4 text-accent-brand" aria-hidden="true" />
+            <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
             Filters
           </button>
         </div>
@@ -194,13 +192,13 @@ function BrowseContent() {
         <div className="lg:col-span-3 space-y-6">
           {/* 10k Boundary Cap Notice */}
           {isCappedAt10k && (
-            <div className="flex items-start gap-3 p-4 rounded-xl bg-orange-100 dark:bg-orange-950/40 border border-orange-200 dark:border-orange-800/60 text-orange-900 dark:text-orange-200 text-xs">
-              <AlertCircle className="w-4 h-4 text-accent-brand shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="flex items-start gap-3 p-4 border-2 border-ink bg-surface text-text-main text-sm">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
               <div>
-                <p className="font-semibold">MangaDex 10,000 Result Boundary Reached</p>
+                <p className="font-bold">You’ve reached the last page MangaDex allows</p>
                 <p className="text-text-muted mt-0.5">
-                  To protect API stability, catalog browsing terminates at 10,000 items. Please refine
-                  your tags, language, or search keywords to view other titles.
+                  MangaDex stops paging after 10,000 results. Add a tag, format or search term to see
+                  other titles.
                 </p>
               </div>
             </div>
@@ -211,7 +209,7 @@ function BrowseContent() {
 
           {/* Pagination Controls */}
           {maxPossiblePages > 1 && (
-            <div className="flex items-center justify-between pt-6 border-t border-subtle">
+            <div className="flex items-center justify-between pt-6 border-t-2 border-ink">
               <button
                 type="button"
                 disabled={page <= 1 || loading}
@@ -219,14 +217,14 @@ function BrowseContent() {
                   setPage((p) => Math.max(1, p - 1));
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-surface border border-subtle text-sm font-medium text-text-main hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus-visible:ring-2 focus-visible:ring-accent-brand"
+                className="flex items-center gap-1.5 px-4 py-2 rounded-sm border-2 border-ink text-sm font-bold text-text-main hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus-visible:ring-2 focus-visible:ring-accent-brand"
               >
                 <ChevronLeft className="w-4 h-4" aria-hidden="true" />
                 Previous
               </button>
 
-              <span className="text-xs text-text-muted font-mono">
-                Page <span className="text-text-main font-semibold">{page}</span> of {maxPossiblePages}
+              <span className="text-sm text-text-muted tabular-nums">
+                Page <span className="text-text-main font-bold">{page}</span> of {maxPossiblePages}
               </span>
 
               <button
@@ -236,7 +234,7 @@ function BrowseContent() {
                   setPage((p) => p + 1);
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-surface border border-subtle text-sm font-medium text-text-main hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus-visible:ring-2 focus-visible:ring-accent-brand"
+                className="flex items-center gap-1.5 px-4 py-2 rounded-sm border-2 border-ink text-sm font-bold text-text-main hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus-visible:ring-2 focus-visible:ring-accent-brand"
               >
                 Next
                 <ChevronRight className="w-4 h-4" aria-hidden="true" />
@@ -254,7 +252,7 @@ export default function BrowsePage() {
     <Suspense
       fallback={
         <div className="max-w-7xl mx-auto px-4 py-12 text-center text-text-faint">
-          Loading catalog…
+          Loading…
         </div>
       }
     >

@@ -10,8 +10,8 @@ describe('Proxy Headers & User-Agent Compliance', () => {
     expect(ua).not.toContain('Mozilla/5.0');
     expect(ua).not.toContain('Chrome/');
     expect(ua).not.toContain('Safari/');
-    // Must contain contact placeholder or repository identifier
-    expect(ua.toLowerCase()).toMatch(/manga|site/);
+    // Must identify the app by name (MangaDex asks for a descriptive client name)
+    expect(ua.toLowerCase()).toContain(SITE_CONFIG.name.toLowerCase());
   });
 
   it('should ensure headers never include Via', () => {

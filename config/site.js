@@ -3,13 +3,13 @@
  */
 
 export const SITE_CONFIG = {
-  name: 'MangaVerse',
+  name: 'ReadKomi',
   description: 'Clean, fast, ad-free reader for Manga, Manhwa, and Manhua powered by the public MangaDex API.',
   
   // REQUIRED BY MANGADEX DOCS:
   // Must be descriptive, not spoof a browser, and include contact email or repo URL.
   // TODO: Replace the placeholder below with your real contact email or repository URL before deploying!
-  upstreamUserAgent: 'MangaVerse/0.1.0 (TODO: contact-email-or-repo-url)',
+  upstreamUserAgent: 'ReadKomi/0.1.0 (TODO: contact-email-or-repo-url)',
 
   // MangaDex Upstream Endpoints
   mangadex: {

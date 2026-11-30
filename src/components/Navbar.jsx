@@ -2,12 +2,25 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { BookOpen, Search, Bookmark, ShieldAlert, Menu, X } from 'lucide-react';
+import { useRouter, usePathname } from 'next/navigation';
+import { Search, Menu, X } from 'lucide-react';
 import ThemeToggle from './ThemeToggle';
+import Logo from './Logo';
+
+const NAV_LINKS = [
+  { href: '/', label: 'Home' },
+  { href: '/browse', label: 'Browse' },
+  { href: '/library', label: 'Library' },
+];
+
+function isActive(pathname, href) {
+  if (href === '/') return pathname === '/';
+  return pathname?.startsWith(href);
+}
 
 export default function Navbar() {
   const router = useRouter();
+  const pathname = usePathname();
   const [searchQuery, setSearchQuery] = useState('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -20,25 +33,24 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-subtle bg-canvas/90 backdrop-blur-md">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-        {/* Brand */}
+    <header className="sticky top-0 z-40 w-full border-b-2 border-ink bg-canvas/95 backdrop-blur-md">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
+        {/* Wordmark */}
         <Link
           href="/"
-          className="flex items-center gap-2.5 text-text-main font-bold tracking-tight text-xl shrink-0 group focus-visible:ring-2 focus-visible:ring-accent-brand rounded-lg p-1"
+          className="text-text-main shrink-0 rounded-sm"
+          aria-label="ReadKomi home"
         >
-          <div className="w-8 h-8 rounded-lg bg-orange-600 flex items-center justify-center text-white shadow-sm group-hover:bg-orange-500 transition-colors">
-            <BookOpen className="w-4 h-4" aria-hidden="true" />
-          </div>
-          <span>Manga<span className="text-orange-500">Verse</span></span>
+          <Logo />
         </Link>
 
         {/* Search bar (Desktop) */}
         <form
           onSubmit={handleSearchSubmit}
           className="hidden md:flex flex-1 max-w-md relative items-center"
+          role="search"
         >
-          <Search className="w-4 h-4 text-text-faint absolute left-3 pointer-events-none" aria-hidden="true" />
+          <Search className="w-4 h-4 text-text-muted absolute left-3 pointer-events-none" aria-hidden="true" />
           <input
             type="search"
             name="search"
@@ -47,39 +59,38 @@ export default function Navbar() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search manga, manhwa, manhua…"
-            className="w-full pl-9 pr-4 py-1.5 text-sm rounded-lg bg-surface border border-subtle text-text-main placeholder-text-faint focus:outline-none focus:border-accent-brand focus-visible:ring-2 focus-visible:ring-accent-brand/40 transition-colors"
+            className="w-full pl-9 pr-4 py-2 text-sm rounded-sm bg-surface border border-strong text-text-main placeholder:text-text-faint focus:outline-none focus:border-ink transition-colors"
             aria-label="Search manga catalog"
           />
         </form>
 
         {/* Navigation links (Desktop) */}
-        <nav className="hidden md:flex items-center gap-1 text-sm font-medium text-text-muted">
-          <Link
-            href="/"
-            className="px-3 py-1.5 rounded-md hover:text-text-main hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-accent-brand transition-colors"
-          >
-            Home
-          </Link>
-          <Link
-            href="/browse"
-            className="px-3 py-1.5 rounded-md hover:text-text-main hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-accent-brand transition-colors"
-          >
-            Browse
-          </Link>
-          <Link
-            href="/library"
-            className="px-3 py-1.5 rounded-md hover:text-text-main hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-accent-brand transition-colors flex items-center gap-1.5"
-          >
-            <Bookmark className="w-4 h-4 text-text-muted" aria-hidden="true" />
-            Library
-          </Link>
+        <nav className="hidden md:flex items-center gap-5 text-sm font-medium" aria-label="Main">
+          {NAV_LINKS.map((link) => {
+            const active = isActive(pathname, link.href);
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={active ? 'page' : undefined}
+                className={`py-1 border-b-[3px] transition-colors ${
+                  active
+                    ? 'border-accent-brand text-text-main'
+                    : 'border-transparent text-text-muted hover:text-text-main'
+                }`}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
           <Link
             href="/takedown"
-            className="px-3 py-1.5 rounded-md hover:text-text-main hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-accent-brand transition-colors text-xs text-text-faint"
+            aria-current={isActive(pathname, '/takedown') ? 'page' : undefined}
+            className="py-1 text-xs text-text-faint hover:text-text-main transition-colors"
           >
             DMCA
           </Link>
-          <div className="ml-2 pl-2 border-l border-subtle">
+          <div className="pl-4 border-l border-strong">
             <ThemeToggle />
           </div>
         </nav>
@@ -90,8 +101,9 @@ export default function Navbar() {
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 rounded-lg text-text-muted hover:text-text-main hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-accent-brand"
+            className="p-2 rounded-sm text-text-main hover:bg-surface-hover"
             aria-label={mobileMenuOpen ? 'Close menu' : 'Open navigation menu'}
+            aria-expanded={mobileMenuOpen}
           >
             {mobileMenuOpen ? <X className="w-6 h-6" aria-hidden="true" /> : <Menu className="w-6 h-6" aria-hidden="true" />}
           </button>
@@ -100,9 +112,9 @@ export default function Navbar() {
 
       {/* Mobile menu drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-b border-subtle bg-canvas px-4 pt-2 pb-4 space-y-3">
-          <form onSubmit={handleSearchSubmit} className="relative">
-            <Search className="w-4 h-4 text-text-faint absolute left-3 top-2.5 pointer-events-none" aria-hidden="true" />
+        <div className="md:hidden border-t border-subtle bg-canvas px-4 pt-3 pb-5 space-y-4">
+          <form onSubmit={handleSearchSubmit} className="relative" role="search">
+            <Search className="w-4 h-4 text-text-muted absolute left-3 top-3 pointer-events-none" aria-hidden="true" />
             <input
               type="search"
               name="search_mobile"
@@ -110,41 +122,36 @@ export default function Navbar() {
               spellCheck={false}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search catalog…"
-              className="w-full pl-9 pr-4 py-2 text-sm rounded-lg bg-surface border border-subtle text-text-main placeholder-text-faint focus:outline-none focus:border-accent-brand focus-visible:ring-2 focus-visible:ring-accent-brand/40"
+              placeholder="Search manga, manhwa, manhua…"
+              className="w-full pl-9 pr-4 py-2.5 text-sm rounded-sm bg-surface border border-strong text-text-main placeholder:text-text-faint focus:outline-none focus:border-ink"
               aria-label="Search catalog"
             />
           </form>
-          <nav className="flex flex-col gap-1 text-base font-medium text-text-muted">
-            <Link
-              href="/"
-              onClick={() => setMobileMenuOpen(false)}
-              className="px-3 py-2 rounded-md hover:bg-surface-hover hover:text-text-main focus-visible:ring-2 focus-visible:ring-accent-brand"
-            >
-              Home
-            </Link>
-            <Link
-              href="/browse"
-              onClick={() => setMobileMenuOpen(false)}
-              className="px-3 py-2 rounded-md hover:bg-surface-hover hover:text-text-main focus-visible:ring-2 focus-visible:ring-accent-brand"
-            >
-              Browse Catalog
-            </Link>
-            <Link
-              href="/library"
-              onClick={() => setMobileMenuOpen(false)}
-              className="px-3 py-2 rounded-md hover:bg-surface-hover hover:text-text-main flex items-center gap-2 focus-visible:ring-2 focus-visible:ring-accent-brand"
-            >
-              <Bookmark className="w-4 h-4" aria-hidden="true" />
-              Library & History
-            </Link>
+          <nav className="flex flex-col text-base font-medium" aria-label="Main">
+            {NAV_LINKS.map((link) => {
+              const active = isActive(pathname, link.href);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  aria-current={active ? 'page' : undefined}
+                  className={`py-2.5 pl-3 border-l-[3px] ${
+                    active
+                      ? 'border-accent-brand text-text-main'
+                      : 'border-transparent text-text-muted hover:text-text-main'
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
             <Link
               href="/takedown"
               onClick={() => setMobileMenuOpen(false)}
-              className="px-3 py-2 rounded-md hover:bg-surface-hover hover:text-text-main text-sm text-text-faint flex items-center gap-2 focus-visible:ring-2 focus-visible:ring-accent-brand"
+              className="py-2.5 pl-3 border-l-[3px] border-transparent text-sm text-text-faint hover:text-text-main"
             >
-              <ShieldAlert className="w-4 h-4" aria-hidden="true" />
-              Takedowns & DMCA
+              Takedowns and DMCA
             </Link>
           </nav>
         </div>

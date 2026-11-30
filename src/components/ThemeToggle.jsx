@@ -92,7 +92,7 @@ export default function ThemeToggle() {
   // Render placeholder before mount to avoid hydration mismatch
   if (!mounted) {
     return (
-      <div className="w-9 h-9 rounded-lg border border-transparent" aria-hidden="true" />
+      <div className="w-9 h-9 rounded-sm border border-transparent" aria-hidden="true" />
     );
   }
 
@@ -113,7 +113,7 @@ export default function ThemeToggle() {
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-1.5 p-2 rounded-lg text-text-muted hover:text-text-main hover:bg-surface-hover border border-subtle focus-visible:ring-2 focus-visible:ring-accent-brand transition-colors"
+        className="flex items-center gap-1.5 p-2 rounded-sm text-text-muted hover:text-text-main hover:bg-surface-hover border border-strong focus-visible:ring-2 focus-visible:ring-accent-brand transition-colors"
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         aria-label={`Current theme: ${modeLabels[mode]}. Click to change theme`}
@@ -127,7 +127,7 @@ export default function ThemeToggle() {
         <div
           role="listbox"
           aria-label="Theme options"
-          className="absolute right-0 mt-2 w-36 rounded-xl bg-surface border border-subtle shadow-xl py-1 z-50 focus:outline-none backdrop-blur-md"
+          className="absolute right-0 mt-2 w-36 rounded-sm bg-elevated border-2 border-ink py-1 z-50 focus:outline-none backdrop-blur-md"
         >
           <button
             type="button"
@@ -136,12 +136,12 @@ export default function ThemeToggle() {
             onClick={() => selectMode(THEME_MODES.LIGHT)}
             className={`w-full flex items-center justify-between px-3 py-2 text-xs font-medium transition-colors ${
               mode === THEME_MODES.LIGHT
-                ? 'bg-surface-hover text-accent-brand font-semibold'
+                ? 'bg-surface-hover text-text-main font-bold'
                 : 'text-text-muted hover:text-text-main hover:bg-surface-hover'
             }`}
           >
             <span className="flex items-center gap-2">
-              <Sun className="w-4 h-4 text-amber-500" aria-hidden="true" />
+              <Sun className="w-4 h-4" aria-hidden="true" />
               Light
             </span>
             {mode === THEME_MODES.LIGHT && <Check className="w-3.5 h-3.5 text-accent-brand" aria-hidden="true" />}
@@ -154,12 +154,12 @@ export default function ThemeToggle() {
             onClick={() => selectMode(THEME_MODES.DARK)}
             className={`w-full flex items-center justify-between px-3 py-2 text-xs font-medium transition-colors ${
               mode === THEME_MODES.DARK
-                ? 'bg-surface-hover text-accent-brand font-semibold'
+                ? 'bg-surface-hover text-text-main font-bold'
                 : 'text-text-muted hover:text-text-main hover:bg-surface-hover'
             }`}
           >
             <span className="flex items-center gap-2">
-              <Moon className="w-4 h-4 text-blue-400" aria-hidden="true" />
+              <Moon className="w-4 h-4" aria-hidden="true" />
               Dark
             </span>
             {mode === THEME_MODES.DARK && <Check className="w-3.5 h-3.5 text-accent-brand" aria-hidden="true" />}
@@ -172,7 +172,7 @@ export default function ThemeToggle() {
             onClick={() => selectMode(THEME_MODES.SYSTEM)}
             className={`w-full flex items-center justify-between px-3 py-2 text-xs font-medium transition-colors ${
               mode === THEME_MODES.SYSTEM
-                ? 'bg-surface-hover text-accent-brand font-semibold'
+                ? 'bg-surface-hover text-text-main font-bold'
                 : 'text-text-muted hover:text-text-main hover:bg-surface-hover'
             }`}
           >

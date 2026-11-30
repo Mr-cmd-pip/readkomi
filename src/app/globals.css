@@ -2,6 +2,16 @@
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
+/*
+ * "Tone sheet" identity: ink on newsprint, covers framed as panels,
+ * one spot ink (process magenta, the second colour of anthology colour pages).
+ * Covers supply the colour; the interface stays monochrome.
+ */
+@theme inline {
+  --font-sans: var(--font-zen-kaku), 'Hiragino Kaku Gothic ProN', 'Yu Gothic', system-ui, sans-serif;
+  --font-display: var(--font-dela-gothic), var(--font-zen-kaku), 'Hiragino Kaku Gothic ProN', sans-serif;
+}
+
 @theme {
   --color-canvas: var(--bg-canvas);
   --color-surface: var(--bg-surface);
@@ -9,11 +19,18 @@
   --color-elevated: var(--bg-elevated);
   --color-subtle: var(--border-subtle);
   --color-strong: var(--border-strong);
+  --color-ink: var(--ink);
   --color-text-main: var(--text-primary);
   --color-text-muted: var(--text-secondary);
   --color-text-faint: var(--text-faint);
   --color-accent-brand: var(--accent);
   --color-accent-hover: var(--accent-hover);
+  --color-on-accent: var(--on-accent);
+  --color-on-ink: var(--on-ink);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
   --color-reader-bg: var(--reader-bg);
   --color-reader-bar: var(--reader-bar);
   --color-skeleton-bg: var(--skeleton-bg);
@@ -22,49 +39,72 @@
 @layer base {
   :root,
   [data-theme='dark'] {
-    --bg-canvas: #090a0f;
-    --bg-surface: #12151c;
-    --bg-surface-hover: #191e28;
-    --bg-elevated: #161a22;
-    --border-subtle: #1e2430;
-    --border-strong: #2d3546;
-    --text-primary: #f1f3f7;
-    --text-secondary: #9aa3b2;
-    --text-faint: #687182;
-    --accent: #f97316;
-    --accent-hover: #ea580c;
-    --reader-bg: #060709;
-    --reader-bar: rgba(14, 16, 21, 0.92);
-    --skeleton-bg: #151922;
+    /* Lights off: sumi ink as the page, newsprint as the type */
+    --bg-canvas: #17161b;
+    --bg-surface: #211f26;
+    --bg-surface-hover: #2a2830;
+    --bg-elevated: #26242b;
+    --border-subtle: #34323a;
+    --border-strong: #73717b;
+    --ink: #e4e4df;
+    --on-ink: #17161b;
+    --text-primary: #ecece8;
+    --text-secondary: #a8a7ae;
+    --text-faint: #9a99a1;
+    --accent: #ff6ab4;
+    --accent-hover: #ff8cc5;
+    --on-accent: #17161b;
+    --success: #5fd3a0;
+    --success-bg: #173329;
+    --danger: #ff8a7a;
+    --danger-bg: #3a1d1b;
+    --tone-dot: rgba(236, 236, 232, 0.16);
+    --reader-bg: #0d0d10;
+    --reader-bar: rgba(23, 22, 27, 0.94);
+    --skeleton-bg: #2a2830;
     color-scheme: dark;
   }
 
   [data-theme='light'] {
-    --bg-canvas: #f7f6f2;
-    --bg-surface: #ffffff;
-    --bg-surface-hover: #f0eee8;
-    --bg-elevated: #ffffff;
-    --border-subtle: #e5e2d8;
-    --border-strong: #ccc7b8;
-    --text-primary: #15181e;
-    --text-secondary: #555e6d;
-    --text-faint: #727c8d;
-    --accent: #ea580c;
-    --accent-hover: #c2410c;
-    --reader-bg: #eae8e2;
-    --reader-bar: rgba(253, 252, 251, 0.94);
-    --skeleton-bg: #e9e6dd;
+    /* Paper: grey newsprint pulp, sumi ink, magenta spot */
+    --bg-canvas: #e4e4df;
+    --bg-surface: #f6f6f3;
+    --bg-surface-hover: #ecece8;
+    --bg-elevated: #fbfbf9;
+    --border-subtle: #cbcbc5;
+    --border-strong: #7a7980;
+    --ink: #1d1c21;
+    --on-ink: #f6f6f3;
+    --text-primary: #1d1c21;
+    --text-secondary: #4f4e56;
+    --text-faint: #5f5e66;
+    --accent: #c4006a;
+    --accent-hover: #9e0056;
+    --on-accent: #ffffff;
+    --success: #0c6b45;
+    --success-bg: #d6ebe0;
+    --danger: #b3261e;
+    --danger-bg: #f5dcd9;
+    --tone-dot: rgba(29, 28, 33, 0.22);
+    --reader-bg: #dcdcd6;
+    --reader-bar: rgba(246, 246, 243, 0.95);
+    --skeleton-bg: #d6d6d0;
     color-scheme: light;
   }
 
   body {
     background-color: var(--bg-canvas);
     color: var(--text-primary);
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-family: var(--font-sans);
     min-height: 100vh;
     display: flex;
     flex-direction: column;
     overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: var(--accent);
+    color: var(--on-accent);
   }
 
   /* Accessibility focus ring */
@@ -91,24 +131,31 @@
     padding: 0.75rem 1.25rem;
     background: var(--bg-elevated);
     color: var(--text-primary);
-    border: 1px solid var(--accent);
+    border: 2px solid var(--accent);
     z-index: 100;
   }
 }
 
-/* Micro-interaction classes per design-taste-frontend */
-.card-hover {
-  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
-}
-.card-hover:hover {
-  transform: translateY(-2px);
-}
+@layer components {
+  /*
+   * Screentone: the one bold device. A dot screen like a manga tone sheet.
+   * Used only on the home spread and on loading placeholders (blank toned panels).
+   */
+  .tone {
+    background-image: radial-gradient(var(--tone-dot) 1.1px, transparent 1.5px);
+    background-size: 7px 7px;
+  }
 
-.cover-zoom {
-  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-.card-hover:hover .cover-zoom {
-  transform: scale(1.025);
+  .tone-fade {
+    -webkit-mask-image: linear-gradient(115deg, transparent 10%, #000 85%);
+    mask-image: linear-gradient(115deg, transparent 10%, #000 85%);
+  }
+
+  /* A cover framed like a manga panel: square corners, ink panel line */
+  .panel {
+    border: 2px solid var(--ink);
+    background-color: var(--bg-surface-hover);
+  }
 }
 
 /* Transition class dynamically toggled during user theme changes */
@@ -126,12 +173,6 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-  .card-hover:hover {
-    transform: none !important;
-  }
-  .card-hover:hover .cover-zoom {
-    transform: none !important;
   }
   .theme-transitioning,
   .theme-transitioning *,

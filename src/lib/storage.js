@@ -11,8 +11,9 @@ const STORAGE_KEYS = {
 const DEFAULT_PREFERENCES = {
   theme: 'dark',
   readingMode: 'webtoon', // 'webtoon' | 'paged-rtl' | 'paged-ltr'
-  dataSaver: false,
+  dataSaver: true, // data-saver images by default; the reader can switch to high quality
   allowMature: false, // opt-in erotica (never pornographic)
+  chapterLanguage: 'en', // last chapter language picked on a series page
 };
 
 function safeGet(key, fallback) {

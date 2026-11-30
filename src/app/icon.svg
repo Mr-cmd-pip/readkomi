@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    .ink { fill: #1d1c21; }
+    .line { stroke: #1d1c21; }
+    @media (prefers-color-scheme: dark) {
+      .ink { fill: #ecece8; }
+      .line { stroke: #ecece8; }
+    }
+  </style>
+  <defs>
+    <pattern id="tone" width="4" height="4" patternUnits="userSpaceOnUse">
+      <circle class="ink" cx="2" cy="2" r="1.05" />
+    </pattern>
+  </defs>
+  <path class="ink" d="M3 3H29V11.5L3 21.5Z" />
+  <path class="line" d="M4 25.6L28 16.4V28H4Z" fill="url(#tone)" stroke-width="2" />
+</svg>
