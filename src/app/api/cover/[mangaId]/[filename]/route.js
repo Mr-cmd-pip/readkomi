@@ -1,5 +1,6 @@
 import { imageConcurrencyPool } from '@/lib/rate-limiter';
 import { SITE_CONFIG } from '@/../config/site.js';
+import { isUuid } from '@/lib/validation';
 
 export async function GET(request, { params }) {
   const { mangaId, filename } = await params;
@@ -7,9 +8,15 @@ export async function GET(request, { params }) {
   if (!mangaId || !filename) {
     return new Response('Missing mangaId or filename', { status: 400 });
   }
+  if (!isUuid(mangaId)) {
+    return new Response('Invalid mangaId', { status: 400 });
+  }
 
   // Sanitize filename to prevent directory traversal
-  const safeFilename = filename.replace(/[^a-zA-Z0-9.\-_]/g, '');
+  const safeFilename = filename.replace(/[^a-zA-Z0-9.\-_]/g, '').replace(/\.{2,}/g, '.');
+  if (!safeFilename) {
+    return new Response('Invalid filename', { status: 400 });
+  }
   const upstreamUrl = `${SITE_CONFIG.mangadex.uploadsBase}/covers/${mangaId}/${safeFilename}`;
 
   try {

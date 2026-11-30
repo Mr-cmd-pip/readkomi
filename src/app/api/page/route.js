@@ -1,6 +1,7 @@
 import { imageConcurrencyPool } from '@/lib/rate-limiter';
 import { reportMangaDexHomeImage } from '@/lib/md-home-reporter';
 import { SITE_CONFIG } from '@/../config/site.js';
+import { normalizeAtHomeBaseUrl } from '@/lib/validation';
 
 export async function GET(request) {
   const { searchParams } = new URL(request.url);
@@ -21,7 +22,11 @@ export async function GET(request) {
   const safeHash = hash.replace(/[^a-zA-Z0-9]/g, '');
   const safeFilename = filename.replace(/[^a-zA-Z0-9.\-_]/g, '');
 
-  const cleanBase = baseUrl.endsWith('/') ? baseUrl.slice(0, -1) : baseUrl;
+  // Only MangaDex@Home servers: never let the client choose what this server fetches.
+  const cleanBase = normalizeAtHomeBaseUrl(baseUrl);
+  if (!cleanBase || !safeHash || !safeFilename) {
+    return new Response('Invalid page parameters', { status: 400 });
+  }
   const upstreamUrl = `${cleanBase}/${safeQuality}/${safeHash}/${safeFilename}`;
 
   const startTime = Date.now();
@@ -36,6 +41,8 @@ export async function GET(request) {
             // Ensure no auth headers or cookies are ever sent to image servers
           },
           signal: AbortSignal.timeout(20000),
+          // A redirect could point anywhere; treat it as a failure.
+          redirect: 'error',
         });
       } catch (fetchErr) {
         // Image fetch failed (connection error, timeout, bad SSL, etc.)

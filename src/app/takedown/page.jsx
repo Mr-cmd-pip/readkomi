@@ -73,7 +73,16 @@ export default function TakedownPage() {
             <div className="flex items-center gap-3 p-4 border-2 border-ink bg-surface text-sm">
               <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span className="text-text-muted">
-                Contact email: <strong className="text-text-main">maintainer@example.com</strong> (or submit an issue on our repository).
+                Send requests as an issue on the{' '}
+                <a
+                  href="https://github.com/Mr-cmd-pip/readkomi/issues/new"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-accent-brand font-bold underline underline-offset-4 hover:text-accent-hover"
+                >
+                  ReadKomi GitHub repository
+                </a>
+                .
               </span>
             </div>
           </div>

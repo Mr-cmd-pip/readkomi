@@ -1,8 +1,12 @@
 import { NextResponse } from 'next/server';
+import { isUuid } from '@/lib/validation';
 import { fetchUpstream, isBlocklisted } from '@/lib/proxy-client';
 
 export async function GET(request, { params }) {
   const { id } = await params;
+  if (!isUuid(id)) {
+    return NextResponse.json({ error: 'Invalid id' }, { status: 400 });
+  }
 
   if (isBlocklisted({ mangaId: id })) {
     return NextResponse.json({ error: 'This title has been removed' }, { status: 451 });

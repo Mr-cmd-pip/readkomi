@@ -1,8 +1,12 @@
 import { NextResponse } from 'next/server';
+import { isUuid } from '@/lib/validation';
 import { fetchUpstream } from '@/lib/proxy-client';
 
 export async function GET(request, { params }) {
   const { chapterId } = await params;
+  if (!isUuid(chapterId)) {
+    return NextResponse.json({ error: 'Invalid id' }, { status: 400 });
+  }
   const { searchParams } = new URL(request.url);
   const force = searchParams.get('force') === 'true';
 

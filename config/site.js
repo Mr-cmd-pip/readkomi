@@ -8,8 +8,8 @@ export const SITE_CONFIG = {
   
   // REQUIRED BY MANGADEX DOCS:
   // Must be descriptive, not spoof a browser, and include contact email or repo URL.
-  // TODO: Replace the placeholder below with your real contact email or repository URL before deploying!
-  upstreamUserAgent: 'ReadKomi/0.1.0 (TODO: contact-email-or-repo-url)',
+  // Points MangaDex at the public repository as the contact.
+  upstreamUserAgent: 'ReadKomi/0.1.0 (+https://github.com/Mr-cmd-pip/readkomi)',
 
   // MangaDex Upstream Endpoints
   mangadex: {

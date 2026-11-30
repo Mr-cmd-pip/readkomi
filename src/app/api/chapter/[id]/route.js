@@ -1,8 +1,12 @@
 import { NextResponse } from 'next/server';
+import { isUuid } from '@/lib/validation';
 import { fetchUpstream, isBlocklisted } from '@/lib/proxy-client';
 
 export async function GET(request, { params }) {
   const { id } = await params;
+  if (!isUuid(id)) {
+    return NextResponse.json({ error: 'Invalid id' }, { status: 400 });
+  }
 
   try {
     const upstreamRes = await fetchUpstream(`/chapter/${id}?includes[]=scanlation_group&includes[]=manga&includes[]=user`);

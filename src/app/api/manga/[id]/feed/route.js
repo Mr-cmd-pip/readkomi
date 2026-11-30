@@ -1,9 +1,13 @@
 import { NextResponse } from 'next/server';
+import { isUuid } from '@/lib/validation';
 import { fetchUpstream, isBlocklisted } from '@/lib/proxy-client';
 import { SITE_CONFIG } from '@/../config/site.js';
 
 export async function GET(request, { params }) {
   const { id } = await params;
+  if (!isUuid(id)) {
+    return NextResponse.json({ error: 'Invalid id' }, { status: 400 });
+  }
   const { searchParams } = new URL(request.url);
 
   if (isBlocklisted({ mangaId: id })) {
